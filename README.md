@@ -27,6 +27,14 @@ Aplicación web interactiva que conecta turistas con experiencias locales autén
    ```
    *Aplicación web disponible en: http://localhost:5173*
 
+## Desplegar el backend en Render
+
+1. En Render, crea un **Blueprint** conectado a este repositorio; Render detectará el archivo `render.yaml` de la raíz.
+2. Al crear el servicio, define `CORS_ORIGINS` con el origen público de tu frontend (por ejemplo, `https://tu-app.onrender.com`, sin barra final). Para más de un origen, sepáralos con comas.
+3. Despliega el servicio y comprueba `https://<url-del-backend>/api/health`.
+
+El servicio usa Node.js 22.5 o superior y un disco persistente para SQLite. El disco requiere un plan de Render que lo admita; si cambias la ruta del disco, actualiza también `DB_PATH`.
+
 ## Tecnologías
 
 - **Frontend:** React 19 + Vite, React Router v7, CSS modular con Design Tokens.
