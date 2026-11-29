@@ -10,18 +10,26 @@ import calificacionesRouter from "./routes/calificaciones.routes.js";
 import db from "./db.js";
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
-// Permitir conexiones desde la web y Expo web.
-const allowedOrigins = [
+const defaultOrigins = [
   "http://localhost:5173",
   "http://localhost:8081",
 ];
+const configuredOrigins = (process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set(
+  [...defaultOrigins, ...configuredOrigins].map((origin) =>
+    origin.replace(/\/+$/, ""),
+  ),
+);
 
 app.use((req, res, next) => {
   const origin = req.get("Origin");
 
-  if (allowedOrigins.includes(origin)) {
+  if (origin && allowedOrigins.has(origin.replace(/\/+$/, ""))) {
     res.header("Access-Control-Allow-Origin", origin);
     res.header("Vary", "Origin");
   }

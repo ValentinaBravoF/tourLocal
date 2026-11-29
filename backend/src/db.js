@@ -4,9 +4,9 @@ import destinations from "./data/destinations.js";
 import guides from "./data/guides.js";
 import horarios from "./data/horarios.js";
 
-const db = new DatabaseSync(
-  fileURLToPath(new URL("../tourlocal.db", import.meta.url)),
-);
+const databasePath =
+  process.env.DB_PATH || fileURLToPath(new URL("../tourlocal.db", import.meta.url));
+const db = new DatabaseSync(databasePath);
 
 // ========================================
 // TABLAS EXISTENTES DEL PROYECTO
