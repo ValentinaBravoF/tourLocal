@@ -8,9 +8,18 @@ import "./GuideProfilePage.css";
 
 const GUIDE_CONTACTS = {
   "Diego Ramos": { phone: "+591 76543210", email: "diego.ramos@tourlocal.bo" },
-  "Carlos Condori": { phone: "+591 71234567", email: "carlos.condori@tourlocal.bo" },
-  "María Fernández": { phone: "+591 72345678", email: "maria.fernandez@tourlocal.bo" },
-  "Elena Choque": { phone: "+591 73456789", email: "elena.choque@tourlocal.bo" },
+  "Carlos Condori": {
+    phone: "+591 71234567",
+    email: "carlos.condori@tourlocal.bo",
+  },
+  "María Fernández": {
+    phone: "+591 72345678",
+    email: "maria.fernandez@tourlocal.bo",
+  },
+  "Elena Choque": {
+    phone: "+591 73456789",
+    email: "elena.choque@tourlocal.bo",
+  },
 };
 
 export default function GuideProfilePage() {
@@ -35,14 +44,15 @@ export default function GuideProfilePage() {
 
         const [resGuia, resDestinos] = await Promise.all([
           fetch(`/api/guias/${id}`, { signal: controller.signal }),
-          fetch("/api/destinos", { signal: controller.signal })
+          fetch("/api/destinos", { signal: controller.signal }),
         ]);
 
-        if (!resGuia.ok) throw new Error("No se pudo cargar el perfil del guía.");
+        if (!resGuia.ok)
+          throw new Error("No se pudo cargar el perfil del guía.");
 
         const dataGuia = await resGuia.json();
         let dataDestinos = [];
-        
+
         if (resDestinos.ok) {
           dataDestinos = await resDestinos.json();
         }
@@ -50,7 +60,8 @@ export default function GuideProfilePage() {
         if (!controller.signal.aborted) {
           setGuide(dataGuia);
           const toursDelGuia = dataDestinos.filter(
-            (destino) => destino.guide && destino.guide.nombre === dataGuia.name
+            (destino) =>
+              destino.guide && destino.guide.nombre === dataGuia.name,
           );
           setExperiencias(toursDelGuia);
         }
@@ -59,7 +70,7 @@ export default function GuideProfilePage() {
           setError(
             err instanceof TypeError
               ? "No se pudo conectar con la API. Verifica que el backend esté encendido."
-              : err.message
+              : err.message,
           );
         }
       } finally {
@@ -106,7 +117,9 @@ export default function GuideProfilePage() {
           <div role="alert">
             <strong>No se pudo cargar el guía</strong>
             <p>{error}</p>
-            <Button variant="secondary" onClick={() => navigate(-1)}>Volver</Button>
+            <Button variant="secondary" onClick={() => navigate(-1)}>
+              Volver
+            </Button>
           </div>
         )}
 
@@ -139,20 +152,28 @@ export default function GuideProfilePage() {
             </section>
 
             <section className="guide-profile-page__bio-section">
-              <h3 className="guide-profile-page__section-title">Sobre el guía</h3>
-              <p className="guide-profile-page__bio-text">{guide.description}</p>
-              
+              <h3 className="guide-profile-page__section-title">
+                Sobre el guía
+              </h3>
+              <p className="guide-profile-page__bio-text">
+                {guide.description}
+              </p>
+
               {guide.quote && (
                 <blockquote className="guide-profile-page__quote">
                   "{guide.quote}"
-                  <span className="guide-profile-page__quote-author">— {guide.name}</span>
+                  <span className="guide-profile-page__quote-author">
+                    — {guide.name}
+                  </span>
                 </blockquote>
               )}
             </section>
 
             <section className="guide-profile-page__bio-section">
-              <h3 className="guide-profile-page__section-title">Experiencias que ofrece</h3>
-              
+              <h3 className="guide-profile-page__section-title">
+                Experiencias que ofrece
+              </h3>
+
               {experiencias.length > 0 ? (
                 experiencias.map((exp) => (
                   <div
@@ -171,7 +192,9 @@ export default function GuideProfilePage() {
                   </div>
                 ))
               ) : (
-                <p className="guide-profile-page__bio-text">Este guía no tiene recorridos asignados actualmente.</p>
+                <p className="guide-profile-page__bio-text">
+                  Este guía no tiene recorridos asignados actualmente.
+                </p>
               )}
             </section>
 
@@ -201,13 +224,14 @@ export default function GuideProfilePage() {
                   </div>
 
                   <p className="guide-modal__desc">
-                    Elige el medio por el cual deseas comunicarte directamente con el guía:
+                    Elige el medio por el cual deseas comunicarte directamente
+                    con el guía:
                   </p>
 
                   <div className="guide-modal__options">
                     <a
                       href={`https://wa.me/${contactInfo.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
-                        `Hola ${guide.name}, te contacto desde TourLocal para realizar una consulta sobre tus recorridos.`
+                        `Hola ${guide.name}, te contacto desde TourLocal para realizar una consulta sobre tus recorridos.`,
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -245,8 +269,14 @@ export default function GuideProfilePage() {
 
                   <hr className="guide-modal__divider" />
 
-                  <form onSubmit={handleEnviarMensaje} className="guide-modal__chat-form">
-                    <label htmlFor="chat-message" className="guide-modal__chat-label">
+                  <form
+                    onSubmit={handleEnviarMensaje}
+                    className="guide-modal__chat-form"
+                  >
+                    <label
+                      htmlFor="chat-message"
+                      className="guide-modal__chat-label"
+                    >
                       O envíale un mensaje rápido ahora mismo:
                     </label>
                     <textarea
@@ -259,14 +289,23 @@ export default function GuideProfilePage() {
                     />
                     {mensajeEnviado && (
                       <div className="guide-modal__success" role="status">
-                        ✓ ¡Mensaje enviado a {guide.name}! Te responderá a la brevedad.
+                        ✓ ¡Mensaje enviado a {guide.name}! Te responderá a la
+                        brevedad.
                       </div>
                     )}
                     <div className="guide-modal__actions">
-                      <Button variant="primary" type="submit" disabled={!chatMessage.trim() || mensajeEnviado}>
+                      <Button
+                        variant="primary"
+                        type="submit"
+                        disabled={!chatMessage.trim() || mensajeEnviado}
+                      >
                         Enviar mensaje
                       </Button>
-                      <Button variant="secondary" type="button" onClick={() => setShowContactModal(false)}>
+                      <Button
+                        variant="secondary"
+                        type="button"
+                        onClick={() => setShowContactModal(false)}
+                      >
                         Cerrar
                       </Button>
                     </div>
