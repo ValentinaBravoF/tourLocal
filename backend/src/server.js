@@ -64,7 +64,10 @@ function requireUser(req, res, next) {
 }
 
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
+  res.status(200).json({
+    status: "ok",
+    message: "API de TourLocal funcionando",
+  });
 });
 
 app.use("/api/destinos", destinationsRouter);
