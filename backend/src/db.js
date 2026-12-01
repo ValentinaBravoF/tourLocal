@@ -92,6 +92,20 @@ export async function initializeDatabase() {
     );
   `);
 
+  await pool.query(
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS fecha_registro TEXT",
+  );
+  const { rows: userColumns } = await pool.query(
+    `SELECT column_name
+     FROM information_schema.columns
+     WHERE table_schema = current_schema() AND table_name = 'users'`,
+  );
+  if (userColumns.some(({ column_name }) => column_name === "fechaRegistro")) {
+    await pool.query(
+      'UPDATE users SET fecha_registro = "fechaRegistro" WHERE fecha_registro IS NULL',
+    );
+  }
+
   const { rows: scheduleCount } = await pool.query(
     "SELECT COUNT(*)::int AS total FROM schedules",
   );

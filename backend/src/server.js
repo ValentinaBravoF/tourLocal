@@ -1,4 +1,4 @@
-
+import "dotenv/config";
 import express from "express";
 import destinationsRouter from "./routes/destinations.routes.js";
 import schedulesRouter from "./routes/schedules.routes.js";
@@ -8,14 +8,10 @@ import reservationsRouter from "./routes/reservations.routes.js";
 import usersRouter from "./routes/users.routes.js";
 import calificacionesRouter from "./routes/calificaciones.routes.js";
 import pool, { initializeDatabase } from "./db.js";
-
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-const defaultOrigins = [
-  "http://localhost:5173",
-  "http://localhost:8081",
-];
+const defaultOrigins = ["http://localhost:5173", "http://localhost:8081"];
 const configuredOrigins = (process.env.CORS_ORIGINS || "")
   .split(",")
   .map((origin) => origin.trim())
@@ -36,12 +32,12 @@ app.use((req, res, next) => {
 
   res.header(
     "Access-Control-Allow-Methods",
-    "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   );
 
   res.header(
     "Access-Control-Allow-Headers",
-    "Content-Type, X-User-Id, Authorization"
+    "Content-Type, X-User-Id, Authorization",
   );
 
   if (req.method === "OPTIONS") {
@@ -82,11 +78,7 @@ app.use("/api/reservas", requireUser, reservationsRouter);
 app.use("/api/users", usersRouter);
 
 // Nueva API de calificaciones.
-app.use(
-  "/api/calificaciones",
-  requireUser,
-  calificacionesRouter
-);
+app.use("/api/calificaciones", requireUser, calificacionesRouter);
 
 app.get("/api/atracciones-cercanas", async (req, res) => {
   try {
