@@ -1,21 +1,8 @@
 import { Router } from "express";
-import db from "../db.js";
+import pool from "../db.js";
 import destinations from "../data/destinations.js";
 
 const router = Router();
-
-const insertSavedPlace = db.prepare(
-  "INSERT OR IGNORE INTO saved_places (user_id, destination_id) VALUES (?, ?)",
-);
-const isSaved = db.prepare(
-  "SELECT id FROM saved_places WHERE user_id = ? AND destination_id = ?",
-);
-const listSavedPlaces = db.prepare(
-  "SELECT destination_id FROM saved_places WHERE user_id = ? ORDER BY id",
-);
-const removeSavedPlace = db.prepare(
-  "DELETE FROM saved_places WHERE user_id = ? AND destination_id = ?",
-);
 
 function getDestination(id) {
   const destination = destinations.find((item) => item.id === id);
@@ -36,64 +23,100 @@ function parseId(value) {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-router.get("/", (req, res) => {
-  const lugares = listSavedPlaces
-    .all(req.userId)
-    .map(({ destination_id: id }) => getDestination(id))
-    .filter(Boolean);
+router.get("/", async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      "SELECT destination_id FROM saved_places WHERE user_id = $1 ORDER BY id",
+      [req.userId],
+    );
+    const places = rows
+      .map(({ destination_id: id }) => getDestination(id))
+      .filter(Boolean);
 
-  res.json(lugares);
+    return res.json(places);
+  } catch (error) {
+    console.error("Error al obtener lugares guardados:", error);
+    return res
+      .status(500)
+      .json({ error: "No se pudieron obtener los lugares guardados" });
+  }
 });
 
-router.get("/:id", (req, res) => {
+router.get("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   if (id === null) {
-    return res.status(400).json({
-      error: "El id debe ser un número entero positivo",
-    });
+    return res
+      .status(400)
+      .json({ error: "El id debe ser un número entero positivo" });
   }
 
-  const lugar = isSaved.get(req.userId, id) ? getDestination(id) : null;
-  if (!lugar) {
-    return res.status(404).json({
-      error: "Lugar guardado no encontrado",
-    });
-  }
+  try {
+    const { rows } = await pool.query(
+      "SELECT id FROM saved_places WHERE user_id = $1 AND destination_id = $2",
+      [req.userId, id],
+    );
+    const place = rows[0] ? getDestination(id) : null;
 
-  return res.json(lugar);
+    if (!place) {
+      return res.status(404).json({ error: "Lugar guardado no encontrado" });
+    }
+
+    return res.json(place);
+  } catch (error) {
+    console.error("Error al obtener lugar guardado:", error);
+    return res
+      .status(500)
+      .json({ error: "No se pudo obtener el lugar guardado" });
+  }
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const id = parseId(req.body?.id);
   if (id === null) {
-    return res.status(400).json({
-      error: "Envía un id de destino válido",
-    });
+    return res.status(400).json({ error: "Envía un id de destino válido" });
   }
 
-  const lugar = getDestination(id);
-  if (!lugar) {
+  const place = getDestination(id);
+  if (!place) {
     return res.status(404).json({ error: "Destino no encontrado" });
   }
 
-  const result = insertSavedPlace.run(req.userId, id);
-  return res.status(result.changes > 0 ? 201 : 200).json(lugar);
+  try {
+    const { rowCount } = await pool.query(
+      `INSERT INTO saved_places (user_id, destination_id)
+       VALUES ($1, $2)
+       ON CONFLICT (user_id, destination_id) DO NOTHING`,
+      [req.userId, id],
+    );
+    return res.status(rowCount > 0 ? 201 : 200).json(place);
+  } catch (error) {
+    console.error("Error al guardar lugar:", error);
+    return res.status(500).json({ error: "No se pudo guardar el lugar" });
+  }
 });
 
-router.delete("/:id", (req, res) => {
+router.delete("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   if (id === null) {
-    return res.status(400).json({
-      error: "El id debe ser un número entero positivo",
-    });
+    return res
+      .status(400)
+      .json({ error: "El id debe ser un número entero positivo" });
   }
 
-  const result = removeSavedPlace.run(req.userId, id);
-  if (result.changes === 0) {
-    return res.status(404).json({ error: "El lugar no está guardado" });
-  }
+  try {
+    const { rowCount } = await pool.query(
+      "DELETE FROM saved_places WHERE user_id = $1 AND destination_id = $2",
+      [req.userId, id],
+    );
+    if (rowCount === 0) {
+      return res.status(404).json({ error: "El lugar no está guardado" });
+    }
 
-  return res.json({ id, guardado: false });
+    return res.json({ id, guardado: false });
+  } catch (error) {
+    console.error("Error al quitar lugar guardado:", error);
+    return res.status(500).json({ error: "No se pudo quitar el lugar guardado" });
+  }
 });
 
 export default router;

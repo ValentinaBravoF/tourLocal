@@ -7,7 +7,7 @@ import guardadosRouter from "./routes/guardados.routes.js";
 import reservationsRouter from "./routes/reservations.routes.js";
 import usersRouter from "./routes/users.routes.js";
 import calificacionesRouter from "./routes/calificaciones.routes.js";
-import db from "./db.js";
+import pool, { initializeDatabase } from "./db.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -88,17 +88,21 @@ app.use(
   calificacionesRouter
 );
 
-app.get("/api/atracciones-cercanas", (req, res) => {
-  const rows = db
-    .prepare(
-      "SELECT id, title, description, rating, reviews, category, image FROM destinations WHERE id IN (4, 5, 6, 8) ORDER BY id ASC"
-    )
-    .all();
-
-  res.json(rows);
+app.get("/api/atracciones-cercanas", async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      "SELECT id, title, description, rating, reviews, category, image FROM destinations WHERE id IN (4, 5, 6, 8) ORDER BY id ASC",
+    );
+    return res.json(rows);
+  } catch (error) {
+    console.error("Error al obtener atracciones cercanas:", error);
+    return res
+      .status(500)
+      .json({ error: "No se pudieron obtener las atracciones cercanas" });
+  }
 });
 
-app.get("/api/atracciones-cercanas/:id", (req, res) => {
+app.get("/api/atracciones-cercanas/:id", async (req, res) => {
   const id = Number(req.params.id);
 
   if (!Number.isSafeInteger(id) || id <= 0) {
@@ -107,19 +111,26 @@ app.get("/api/atracciones-cercanas/:id", (req, res) => {
     });
   }
 
-  const atraccion = db
-    .prepare(
-      "SELECT id, title, description, rating, reviews, category, image FROM destinations WHERE id = ? AND id IN (4, 5, 6, 8)"
-    )
-    .get(id);
+  try {
+    const { rows } = await pool.query(
+      "SELECT id, title, description, rating, reviews, category, image FROM destinations WHERE id = $1 AND id IN (4, 5, 6, 8)",
+      [id],
+    );
+    const atraccion = rows[0];
 
-  if (!atraccion) {
-    return res.status(404).json({
-      error: "Atracción no encontrada",
+    if (!atraccion) {
+      return res.status(404).json({
+        error: "Atracción no encontrada",
+      });
+    }
+
+    return res.json(atraccion);
+  } catch (error) {
+    console.error("Error al obtener atracción cercana:", error);
+    return res.status(500).json({
+      error: "No se pudo obtener la atracción",
     });
   }
-
-  return res.json(atraccion);
 });
 
 app.use((req, res) => {
@@ -127,6 +138,8 @@ app.use((req, res) => {
     error: "Ruta no encontrada",
   });
 });
+
+await initializeDatabase();
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`API de TourLocal en http://localhost:${PORT}`);

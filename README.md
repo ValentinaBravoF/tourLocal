@@ -18,8 +18,8 @@ Aplicación web interactiva que conecta turistas con experiencias locales autén
    cd backend
    npm run dev
    ```
-   *Servidor API disponible en: http://localhost:3000*  
-   *La base de datos SQLite (`backend/tourlocal.db`) se crea sola automáticamente la primera vez.*
+   Define `DATABASE_URL` con la cadena de conexión PostgreSQL de Supabase antes de iniciar el backend. Al arrancar, el backend crea las tablas y carga destinos, guías y horarios iniciales si están vacíos.
+   *Servidor API disponible en: http://localhost:3000*
 
 4. Iniciar la aplicación web (Terminal 2):
    ```bash
@@ -27,19 +27,20 @@ Aplicación web interactiva que conecta turistas con experiencias locales autén
    ```
    *Aplicación web disponible en: http://localhost:5173*
 
-## Desplegar el backend en Render
+## Supabase y despliegue del backend en Render
 
-1. En Render, crea un **Blueprint** conectado a este repositorio; Render detectará el archivo `render.yaml` de la raíz.
-2. Al crear el servicio, define `CORS_ORIGINS` con el origen público de tu frontend (por ejemplo, `https://tu-app.onrender.com`, sin barra final). Para más de un origen, sepáralos con comas.
-3. Despliega el servicio y comprueba `https://<url-del-backend>/api/health`.
+1. Crea un proyecto en Supabase y copia su cadena de conexión PostgreSQL desde la configuración de base de datos. No publiques esa cadena ni la agregues al repositorio.
+2. En Render, crea un **Blueprint** conectado a este repositorio; Render detectará `render.yaml` y solicitará `DATABASE_URL` y `CORS_ORIGINS`.
+3. Usa la cadena PostgreSQL de Supabase como `DATABASE_URL` en Render. Configura `CORS_ORIGINS` con el origen público del frontend, sin barra final; separa varios orígenes con comas.
+4. Despliega y comprueba `https://<url-del-backend>/api/health`.
 
-El servicio usa Node.js 22.5 o superior y un disco persistente para SQLite. El disco requiere un plan de Render que lo admita; si cambias la ruta del disco, actualiza también `DB_PATH`.
+El servicio usa Node.js 22.5 o superior. El esquema y los datos iniciales de catálogo se crean al iniciar el backend; los datos que ya existan en `backend/tourlocal.db` no se copian automáticamente y requieren una migración aparte.
 
 ## Tecnologías
 
 - **Frontend:** React 19 + Vite, React Router v7, CSS modular con Design Tokens.
 - **Backend:** Node.js v24 + Express 5.
-- **Base de Datos:** SQLite nativo (`node:sqlite`).
+- **Base de Datos:** PostgreSQL en Supabase, conectado desde el backend mediante `pg`.
 
 ## Flujo principal
 

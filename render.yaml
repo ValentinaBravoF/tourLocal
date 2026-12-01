@@ -2,19 +2,14 @@ services:
   - type: web
     name: tourlocal-api
     runtime: node
-    plan: starter
-    rootDir: backend
-    buildCommand: npm ci
+    plan: free
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DB_PATH
-        value: /var/data/tourlocal.db
+      - key: DATABASE_URL
+        sync: false
       - key: CORS_ORIGINS
         sync: false
-    disk:
-      name: tourlocal-data
-      mountPath: /var/data
-      sizeGB: 1
