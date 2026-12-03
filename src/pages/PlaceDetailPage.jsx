@@ -5,6 +5,7 @@ import RatingBar from "../components/RatingBar/RatingBar";
 import GuideCard from "../components/GuideCard/GuideCard";
 import Button from "../components/Button/Button";
 import InfoBox from "../components/InfoBox/InfoBox";
+import DestinationMap from "../components/DestinationMap/DestinationMap";
 import { apiFetch } from "../services/api";
 import "./PlaceDetailPage.css";
 
@@ -153,6 +154,8 @@ export default function PlaceDetailPage() {
             onVerPerfil={() => navigate(`/guias/${guideId}`)}
           />
         </section>
+
+        <DestinationMap place={place} />
 
         <div className="place-detail-page__actions">
           <Button
