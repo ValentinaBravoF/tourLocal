@@ -1,3 +1,5 @@
+import { apiFetch } from "./api";
+
 const USERS_KEY = "tourlocal_users";
 const CURRENT_USER_KEY = "tourlocal_currentUser";
 
@@ -82,7 +84,7 @@ export async function updateUser(updatedUser) {
   setCurrentUser(mergedUser);
 
   try {
-    const res = await fetch("/api/users/profile", {
+    const res = await apiFetch("/api/users/profile", {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

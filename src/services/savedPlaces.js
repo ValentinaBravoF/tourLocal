@@ -1,9 +1,10 @@
 import { getUserHeaders } from "./userService";
+import { apiFetch } from "./api";
 
 async function requestSavedPlaces(url, options) {
   let response;
   try {
-    response = await fetch(url, {
+    response = await apiFetch(url, {
       ...options,
       headers: {
         ...getUserHeaders(),

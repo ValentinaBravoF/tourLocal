@@ -4,6 +4,7 @@ import HeaderBar from "../components/HeaderBar/HeaderBar";
 import SlotCard from "../components/SlotCard/SlotCard";
 import Button from "../components/Button/Button";
 import { parseTourDateTime } from "../services/reservationDates";
+import { apiFetch } from "../services/api";
 import useApi from "../hooks/useApi";
 import "./ScheduleVisitPage.css";
 
@@ -57,8 +58,8 @@ export default function ScheduleVisitPage() {
         setLugar(null);
 
         const [lugarResponse, guiasResponse] = await Promise.all([
-          fetch(`/api/destinos/${id}`, { signal: controller.signal }),
-          fetch("/api/guias", { signal: controller.signal }),
+          apiFetch(`/api/destinos/${id}`, { signal: controller.signal }),
+          apiFetch("/api/guias", { signal: controller.signal }),
         ]);
 
         if (!lugarResponse.ok) {

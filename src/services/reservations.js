@@ -1,7 +1,8 @@
 import { getUserHeaders } from "./userService";
+import { apiFetch } from "./api";
 
 export async function saveReservation(reserva, total) {
-  const response = await fetch("/api/reservas", {
+  const response = await apiFetch("/api/reservas", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

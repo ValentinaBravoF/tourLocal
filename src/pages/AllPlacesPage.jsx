@@ -4,6 +4,7 @@ import HeaderBar from "../components/HeaderBar/HeaderBar";
 import SearchBar from "../components/SearchBar/SearchBar";
 import CategoryPill from "../components/CategoryPill/CategoryPill";
 import FeaturedCard from "../components/FeaturedCard/FeaturedCard";
+import { apiFetch } from "../services/api";
 import {
   getSavedPlaces,
   removeSavedPlace,
@@ -40,7 +41,7 @@ export default function AllPlacesPage() {
     const controller = new AbortController();
     setLoading(true);
 
-    fetch("/api/destinos", { signal: controller.signal })
+    apiFetch("/api/destinos", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (!controller.signal.aborted && Array.isArray(data)) {

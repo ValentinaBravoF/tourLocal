@@ -7,6 +7,7 @@ import CategoryPill from "../components/CategoryPill/CategoryPill";
 import FeaturedCard from "../components/FeaturedCard/FeaturedCard";
 import InfoBox from "../components/InfoBox/InfoBox";
 import { getCurrentUser } from "../services/userService";
+import { apiFetch } from "../services/api";
 import useReservas from "../hooks/useReservas";
 import {
   getSavedPlaces,
@@ -33,7 +34,7 @@ async function fetchApi(url, signal) {
   let response;
 
   try {
-    response = await fetch(url, { signal });
+    response = await apiFetch(url, { signal });
   } catch (err) {
     if (err.name === "AbortError") {
       throw err;

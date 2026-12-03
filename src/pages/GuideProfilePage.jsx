@@ -4,6 +4,7 @@ import HeaderBar from "../components/HeaderBar/HeaderBar";
 import RatingBar from "../components/RatingBar/RatingBar";
 import ExperienceCard from "../components/ExperienceCard/ExperienceCard";
 import Button from "../components/Button/Button";
+import { apiFetch } from "../services/api";
 import "./GuideProfilePage.css";
 
 const GUIDE_CONTACTS = {
@@ -43,8 +44,8 @@ export default function GuideProfilePage() {
         setError("");
 
         const [resGuia, resDestinos] = await Promise.all([
-          fetch(`/api/guias/${id}`, { signal: controller.signal }),
-          fetch("/api/destinos", { signal: controller.signal }),
+          apiFetch(`/api/guias/${id}`, { signal: controller.signal }),
+          apiFetch("/api/destinos", { signal: controller.signal }),
         ]);
 
         if (!resGuia.ok)

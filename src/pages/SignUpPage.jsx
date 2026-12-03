@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import HeaderBar from "../components/HeaderBar/HeaderBar";
 import FormField from "../components/FormField/FormField";
 import Button from "../components/Button/Button";
+import { apiFetch } from "../services/api";
 import { setCurrentUser } from "../services/userService";
 import "./LoginPage.css";
 
@@ -32,7 +33,7 @@ const SignUpPage = () => {
     }
 
     try {
-      const response = await fetch("/api/users/register", {
+      const response = await apiFetch("/api/users/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

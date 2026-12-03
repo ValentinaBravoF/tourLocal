@@ -7,6 +7,7 @@ import ReservationDetailCard from "../components/ReservationDetailCard/Reservati
 import PriceSummary from "../components/PriceSummary/PriceSummary";
 import { saveReservation } from "../services/reservations";
 import { formatTourDate } from "../services/reservationDates";
+import { apiFetch } from "../services/api";
 import "./ConfirmReservationPage.css";
 
 export default function ConfirmReservationPage() {
@@ -44,7 +45,7 @@ export default function ConfirmReservationPage() {
         setError("");
         setGuia(null);
 
-        const response = await fetch(`/api/guias/${reserva.guiaId}`, {
+        const response = await apiFetch(`/api/guias/${reserva.guiaId}`, {
           signal: controller.signal,
         });
 

@@ -9,6 +9,7 @@ import {
   formatTourDate,
   parseTourDateTime,
 } from "../services/reservationDates";
+import { apiFetch } from "../services/api";
 import { getUserHeaders } from "../services/userService";
 import "./ExperienceDetailPage.css";
 
@@ -34,7 +35,7 @@ export default function ExperienceDetailPage() {
 
       try {
         // 1. Cargamos la reserva
-        const resReserva = await fetch(`/api/reservas/${id}`, {
+        const resReserva = await apiFetch(`/api/reservas/${id}`, {
           headers: getUserHeaders(),
           signal: controller.signal,
         });
@@ -45,7 +46,7 @@ export default function ExperienceDetailPage() {
         const dataReserva = await resReserva.json();
         
         // 2. Cargamos TODOS los destinos (para buscar la imagen correcta)
-        const resDestinos = await fetch(`/api/destinos`, {
+        const resDestinos = await apiFetch(`/api/destinos`, {
           signal: controller.signal,
         });
         
@@ -57,7 +58,7 @@ export default function ExperienceDetailPage() {
 
         // 3. Cargamos el guía si tenemos el ID
         if (dataReserva.guiaId) {
-            const resGuia = await fetch(`/api/guias/${dataReserva.guiaId}`, {
+            const resGuia = await apiFetch(`/api/guias/${dataReserva.guiaId}`, {
                 signal: controller.signal,
             });
             if (resGuia.ok) {
@@ -65,7 +66,7 @@ export default function ExperienceDetailPage() {
             }
         } else if (dataReserva.guia) {
             // Fallback: si no hay ID pero hay nombre, buscamos en la lista general de guías
-            const resGuiasAll = await fetch(`/api/guias`, { signal: controller.signal });
+            const resGuiasAll = await apiFetch(`/api/guias`, { signal: controller.signal });
             if (resGuiasAll.ok) {
                 const todosLosGuias = await resGuiasAll.json();
                 const guiaEncontrado = todosLosGuias.find(g => g.name === dataReserva.guia);

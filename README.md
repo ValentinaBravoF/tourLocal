@@ -27,6 +27,8 @@ Aplicación web interactiva que conecta turistas con experiencias locales autén
    ```
    *Aplicación web disponible en: http://localhost:5173*
 
+   Configura `VITE_API_URL` en el `.env` de la raíz con el origen de la API. Si se omite, en desarrollo se usa el proxy local de Vite hacia `http://localhost:3000`. En producción, configura `VITE_API_URL` durante la compilación y añade el origen del frontend a `CORS_ORIGINS` del backend.
+
 ## Supabase y despliegue del backend en Render
 
 1. Crea un proyecto en Supabase y copia su cadena de conexión PostgreSQL desde la configuración de base de datos. No publiques esa cadena ni la agregues al repositorio.

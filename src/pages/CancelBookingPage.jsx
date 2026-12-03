@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import HeaderBar from "../components/HeaderBar/HeaderBar";
 import Button from "../components/Button/Button";
 import { formatTourDate } from "../services/reservationDates";
+import { apiFetch } from "../services/api";
 import { getUserHeaders } from "../services/userService";
 import "./CancelBookingPage.css";
 
@@ -24,7 +25,7 @@ export default function CancelBookingPage() {
         setError("");
         setReserva(null);
 
-        const response = await fetch(`/api/reservas/${id}`, {
+        const response = await apiFetch(`/api/reservas/${id}`, {
           headers: getUserHeaders(),
           signal: controller.signal,
         });
@@ -83,7 +84,7 @@ export default function CancelBookingPage() {
     setErrorCancelacion("");
 
     try {
-      const response = await fetch(`/api/reservas/${id}`, {
+      const response = await apiFetch(`/api/reservas/${id}`, {
         method: "DELETE",
         headers: getUserHeaders(),
       });

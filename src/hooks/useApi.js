@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiFetch } from "../services/api";
 
 export default function useApi(url) {
   const [data, setData] = useState(null);
@@ -13,7 +14,7 @@ export default function useApi(url) {
       setError("");
 
       try {
-        const response = await fetch(url, {
+        const response = await apiFetch(url, {
           signal: controller.signal,
         });
 

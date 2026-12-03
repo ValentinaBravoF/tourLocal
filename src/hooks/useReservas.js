@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiFetch } from "../services/api";
 import { getUserHeaders } from "../services/userService";
 
 function useReservas() {
@@ -14,7 +15,7 @@ function useReservas() {
         setLoading(true);
         setError("");
 
-        const response = await fetch("/api/reservas", {
+        const response = await apiFetch("/api/reservas", {
           headers: getUserHeaders(),
           signal: controller.signal,
         });

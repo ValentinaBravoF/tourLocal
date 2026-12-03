@@ -5,6 +5,7 @@ import RatingBar from "../components/RatingBar/RatingBar";
 import GuideCard from "../components/GuideCard/GuideCard";
 import Button from "../components/Button/Button";
 import InfoBox from "../components/InfoBox/InfoBox";
+import { apiFetch } from "../services/api";
 import "./PlaceDetailPage.css";
 
 export default function PlaceDetailPage() {
@@ -26,7 +27,7 @@ export default function PlaceDetailPage() {
       try {
         setLoading(true);
         setError("");
-        const response = await fetch(`/api/destinos/${id}`);
+        const response = await apiFetch(`/api/destinos/${id}`);
         const data = await response.json();
 
         if (response.ok && data) {

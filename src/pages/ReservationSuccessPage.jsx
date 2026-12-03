@@ -6,6 +6,7 @@ import Button from "../components/Button/Button";
 import ExperienceSummary from "../components/ExperienceSummary/ExperienceSummary";
 import ReservationDetailCard from "../components/ReservationDetailCard/ReservationDetailCard";
 import { formatTourDate } from "../services/reservationDates";
+import { apiFetch } from "../services/api";
 import "./ReservationSuccessPage.css";
 
 export default function ReservationSuccessPage() {
@@ -37,12 +38,12 @@ export default function ReservationSuccessPage() {
       try {
         // 1. Traer datos del guía por su ID
         if (reserva.guiaId) {
-          const resGuia = await fetch(`/api/guias/${reserva.guiaId}`);
+          const resGuia = await apiFetch(`/api/guias/${reserva.guiaId}`);
           if (resGuia.ok) setGuiaDb(await resGuia.json());
         }
         // 2. Traer datos del destino para la foto
         if (reserva.experienciaId) {
-          const resDestino = await fetch(`/api/destinos/${reserva.experienciaId}`);
+          const resDestino = await apiFetch(`/api/destinos/${reserva.experienciaId}`);
           if (resDestino.ok) setDestinoDb(await resDestino.json());
         }
       } catch (e) {

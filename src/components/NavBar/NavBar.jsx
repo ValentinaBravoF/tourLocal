@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { apiFetch } from "../../services/api";
 import { getUserHeaders } from "../../services/userService";
 import { parseTourDateTime } from "../../services/reservationDates";
 import "./NavBar.css";
@@ -10,7 +11,7 @@ const NavBar = ({ badges = {} }) => {
 
   const actualizarContador = useCallback(async () => {
     try {
-      const res = await fetch(`/api/reservas?t=${Date.now()}`, {
+      const res = await apiFetch(`/api/reservas?t=${Date.now()}`, {
         headers: getUserHeaders(),
         cache: "no-store",
       });
