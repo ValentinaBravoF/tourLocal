@@ -42,6 +42,17 @@ flowchart LR
 - `GET/POST/DELETE /api/reservas`: historial, creación y cancelación de reservas compartidas entre web y APK.
 - `POST /api/calificaciones`: registro de calificaciones con estrellas y comentarios.
 
+### Modelo de datos (PostgreSQL en Supabase)
+
+El esquema relacional definido en [backend/src/db.js](./backend/src/db.js) gestiona 7 tablas principales:
+- `users`: cuentas de viajeros (`id`, `nombre`, `email`, `password`, `telefono`, `ciudad`, `fecha_registro`, `foto`).
+- `destinations`: catálogo turístico (`id`, `title`, `name`, `location`, `image`, `tag`, `duration`, `category`, `rating`, `reviews`, `description`, `price`, `guide` JSONB).
+- `guides`: guías locales verificados (`id`, `name`, `location`, `rating`, `reviews`, `avatar`, `description`, `quote`).
+- `schedules`: franjas horarias disponibles (`id`, `time`, `period`, `status`, `remaining`).
+- `reservations`: reservas realizadas desde web o móvil (`id`, `user_id`, `codigo`, `experiencia`, `fecha`, `horario`, `participantes`, `total`, `estado`).
+- `saved_places`: destinos favoritos guardados por usuario (`id`, `user_id`, `destination_id`, `created_at`).
+- `experience_ratings`: calificaciones y comentarios enviados desde la aplicación (`id`, `destination_id`, `user_id`, `stars`, `comment`, `created_at`).
+
 ## Cómo ejecutar
 
 1. Instalar dependencias del frontend (en la raíz del proyecto):
@@ -78,11 +89,23 @@ flowchart LR
 
 El servicio usa Node.js 22.5 o superior. El esquema y los datos iniciales de catálogo se crean al iniciar el backend; los datos que ya existan en `backend/tourlocal.db` no se copian automáticamente y requieren una migración aparte.
 
-## Tecnologías
+## Tecnologías y justificación
 
-- **Frontend:** React 19 + Vite, React Router v7, CSS modular con Design Tokens.
-- **Backend:** Node.js v24 + Express 5.
-- **Base de Datos:** PostgreSQL en Supabase, conectado desde el backend mediante `pg`.
+| Tecnología | Uso en TourLocal | Por qué se eligió |
+| :--- | :--- | :--- |
+| **React 19 + Vite** | Frontend web | Interfaces basadas en componentes reutilizables y compilación rápida para despliegue estático. |
+| **React Router v7** | Navegación SPA web | Manejo declarativo de rutas (`/explorar`, `/lugares/:id`, `/agendar/:id`, `/historial`, `/cancelar-reserva/:id`). |
+| **Leaflet** | Mapas interactivos en web | Librería ligera de código abierto con capas OpenStreetMap y satélite sin costos de licencia. |
+| **React Native + Expo + EAS** | App móvil Android (`v1.0.0`) | Reutiliza la base de JavaScript/React del equipo, usa componentes nativos (`react-native-maps`) y genera la APK en la nube con EAS. |
+| **Node.js v24 + Express 5** | Backend / API REST | Unifica validaciones y reglas de negocio en un mismo ecosistema JavaScript para ambos clientes. |
+| **PostgreSQL (Supabase)** | Base de datos en la nube | Reemplazó a SQLite para evitar pérdida de datos en el almacenamiento efímero de Render y permitir sincronización real web-móvil. |
+| **Render** | Publicación web y API | Aloja el Static Site del frontend y el Web Service de la API mediante URLs públicas HTTPS. |
+
+## Instalación de la APK móvil (`v1.0.0`)
+
+1. Descarga el archivo `.apk` generado con EAS (`profile: preview`) desde el repositorio móvil [tourlocalAppmovil](https://github.com/valeleuwu28/tourlocalAppmovil) (tag `v1.0.0`).
+2. En Android, habilita la opción **Instalar aplicaciones de orígenes desconocidos** para el navegador o gestor de archivos e instala la app **TourLocal**.
+3. Abre **TourLocal** con datos móviles o Wi-Fi: la APK ya viene apuntando por defecto a `https://tourlocal.onrender.com` (es recomendable abrir `/api/health` unos segundos antes para despertar la instancia gratuita de Render).
 
 ## Flujo principal
 

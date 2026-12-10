@@ -5,7 +5,7 @@
 - **Base de datos:** PostgreSQL (Supabase)
 - **URL API (Render):** https://tourlocal.onrender.com
 - **URL Web (Render):** https://tourlocal-1.onrender.com
-- **Versión APK:** v1.0.0 (en compilación / perfil `preview` EAS)
+- **Versión APK:** v1.0.0 (publicada · perfil `preview` EAS en `tourlocalAppmovil`)
 - **Usuario de prueba:** `sofia.martinez@gmail.com` / `supersecret123` (ID: `1`)
 
 ## Matriz de pruebas
