@@ -36,7 +36,7 @@ export default function AllPlacesPage() {
   const [savingIds, setSavingIds] = useState([]);
   const [savedError, setSavedError] = useState("");
 
-  // 1. Cargar destinos desde la base de datos (SQLite)
+  // 1. Cargar destinos desde la API REST (PostgreSQL en Supabase)
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);

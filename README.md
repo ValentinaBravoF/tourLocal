@@ -2,6 +2,46 @@
 
 Aplicación web interactiva que conecta turistas con experiencias locales auténticas y guías especializados en la ciudad de La Paz, Bolivia.
 
+## Direcciones publicadas y APK
+
+- **Aplicación web publicada (Render):** https://tourlocal-1.onrender.com
+- **API REST publicada (Render):** https://tourlocal.onrender.com
+- **Health check de la API:** https://tourlocal.onrender.com/api/health
+- **Repositorio móvil y APK definitiva (`v1.0.0`):** https://github.com/valeleuwu28/tourlocalAppmovil (perfil EAS `preview`, configurada para consumir la API publicada en Render)
+- **Plan y registro de pruebas funcionales (12 casos sobre Render):** [PRUEBAS.md](./PRUEBAS.md)
+
+## Arquitectura del sistema
+
+TourLocal implementa una **arquitectura cliente-servidor** donde la aplicación web (React + Vite) y la aplicación móvil Android (React Native + Expo) funcionan como clientes independientes que consumen la misma API REST en Render mediante solicitudes HTTP/JSON, persistiendo toda la información de forma compartida en **PostgreSQL (Supabase)**.
+
+```mermaid
+flowchart LR
+    Web["Cliente Web\nReact 19 + Vite + React Router\n(Render Static Site)"]
+    Movil["Cliente Móvil APK\nReact Native + Expo\n(Android v1.0.0)"]
+    API["API REST Backend\nNode.js + Express 5\n(Render Web Service)"]
+    DB[("Base de Datos en la Nube\nPostgreSQL en Supabase\nusers · destinations · guides\nschedules · reservations\nsaved_places · experience_ratings")]
+
+    Web -- "HTTP / JSON (VITE_API_URL)" --> API
+    Movil -- "HTTP / JSON (DEFAULT_SERVER_URL)" --> API
+    API -- "Pool SSL (pg)" --> DB
+```
+
+### Decisiones técnicas y migración a PostgreSQL (Supabase)
+
+- **Migración de SQLite a PostgreSQL en Supabase:** Inicialmente el backend almacenaba los datos en un archivo local SQLite (`backend/tourlocal.db`). Al desplegar en el plan gratuito de Render, se detectó en pruebas que el disco del contenedor es efímero y los datos creados se perdían tras reinicios o redeploys. Para garantizar persistencia real y sincronización en vivo entre la web y la APK, se migró la capa de datos a **PostgreSQL en Supabase** usando el driver `pg` con SSL.
+- **API REST centralizada (`Node.js + Express 5`):** Permite compartir validaciones, reglas de negocio y consultas entre ambos clientes sin exponer credenciales de la base de datos en el frontend o en la APK.
+- **Mapas con librerías reales:** La web integra **Leaflet** (`DestinationMap.jsx`) con capas OpenStreetMap / satélite Esri, y la aplicación móvil utiliza **react-native-maps** (`DestinationMapCard.js`) con marcador nativo y enlaces GPS.
+
+### Endpoints principales de la API
+
+- `GET /api/health`: verificación de disponibilidad del servicio.
+- `GET /api/destinos`, `GET /api/destinos/:id` y `GET /api/atracciones-cercanas`: catálogo de experiencias, detalle y validación HTTP `400`/`404`.
+- `GET /api/horarios` y `GET /api/guias`: consulta de turnos disponibles y perfiles de guías.
+- `POST /api/users/login`, `POST /api/users/register`, `GET/PUT /api/users/profile`: autenticación y gestión de perfil.
+- `GET/POST/DELETE /api/guardados`: destinos favoritos por usuario (`X-User-Id`).
+- `GET/POST/DELETE /api/reservas`: historial, creación y cancelación de reservas compartidas entre web y APK.
+- `POST /api/calificaciones`: registro de calificaciones con estrellas y comentarios.
+
 ## Cómo ejecutar
 
 1. Instalar dependencias del frontend (en la raíz del proyecto):
@@ -55,11 +95,16 @@ El servicio usa Node.js 22.5 o superior. El esquema y los datos iniciales de cat
 7. **Historial de reservas:** `/historial` (listado persistente de reservas próximas y pasadas).
 8. **Cancelar reserva:** `/cancelar-reserva/:id` (confirmación y borrado DELETE).
 
+## Versiones y tags
+
+- **Repositorio web (`tourLocal`):** `v1.0` (MVP web: búsqueda y reservas) y `v1.0.1` (correcciones e integración Render/Supabase).
+- **Repositorio móvil (`tourlocalAppmovil`):** `v1.0.0` (APK definitiva TourLocal).
+
 ## Equipo y aportes
 
 | Integrante | Cuenta de GitHub | Páginas y componentes | Endpoints y base de datos |
 | :--- | :--- | :--- | :--- |
-| **Esther Daza** | `CrisDaz` | `ExplorePage`, `PlaceDetailPage`, `CategoryPill`, `FeaturedCard`, `SearchBar` | `GET /api/destinos`, `GET /api/destinos/:id`, `GET /api/atracciones-cercanas`, tablas `destinations` y `guides` en SQLite |
-| **Andrea Guachalla** | `Andrea Guachalla` | `GuideProfilePage`, `ExperienceDetailPage`, `UserProfilePage`, `EditProfilePage`, `GuideCard` | `GET /api/guias`, `GET /api/guias/:id`, consultas de guías en SQLite |
-| **Naomi Flores** | `Naomi Flores` | `ScheduleVisitPage`, `SlotCard`, `RateExperiencePage` | `GET /api/horarios`, `GET /api/horarios/:id`, tabla `schedules` en SQLite |
-| **Valentina Bravo** | `valele` / `ValentinaBravoF` | `ConfirmReservationPage`, `HistoryPage`, `CancelBookingPage`, `Button`, `HeaderBar` | `POST /api/reservas`, `DELETE /api/reservas/:id`, tablas `reservations` y `saved_places` en SQLite |
+| **Esther Daza** | `CrisDaz` | `ExplorePage`, `PlaceDetailPage`, `AllPlacesPage`, `SavedPlacesPage`, `DestinationMap`, `CategoryPill`, `FeaturedCard`, `SearchBar`, `PRUEBAS.md` | `GET /api/destinos`, `GET /api/destinos/:id`, `GET /api/atracciones-cercanas`, tablas `destinations` y `guides` en PostgreSQL (Supabase) |
+| **Andrea Guachalla** | `Andrea Guachalla` | `GuideProfilePage`, `ExperienceDetailPage`, `UserProfilePage`, `EditProfilePage`, `GuideCard`, matriz inicial de `PRUEBAS.md` | `GET /api/guias`, `GET /api/guias/:id`, consultas de guías en PostgreSQL (Supabase) |
+| **Naomi Flores** | `Naomi Flores` | `ScheduleVisitPage`, `SlotCard`, `RateExperiencePage` | `GET /api/horarios`, `GET /api/horarios/:id`, tablas `schedules` y `experience_ratings` en PostgreSQL (Supabase) |
+| **Valentina Bravo** | `valele` / `ValentinaBravoF` | `ConfirmReservationPage`, `HistoryPage`, `CancelBookingPage`, `Button`, `HeaderBar` | `POST /api/reservas`, `DELETE /api/reservas/:id`, tablas `reservations` y `saved_places` en PostgreSQL (Supabase) y migración a Supabase/Render |
